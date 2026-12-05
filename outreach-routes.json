@@ -1,0 +1,17 @@
+{
+  "the-stacks-traci": { "route": "email", "email": "media@thestackspodcast.com", "source": "https://www.thestackspodcast.com/contact", "note": "Media inquiries inbox." },
+  "the-free-black": { "route": "email", "email": "thefreeblackwomenslibrary@gmail.com", "name": "OlaRonke", "source": "https://tfbwl.substack.com/about", "note": "General inbox." },
+  "black-girls-read": { "route": "email", "email": "cynthia@blackgirlsreadchi.org", "name": "Cynthia", "source": "https://linktr.ee/blackgirlsreadchi", "note": "Founder of Black Girls Read Chicago, the active club of that name." },
+  "roxane-gay-the": { "route": "email", "email": "kaitlyn@roxanegay.com", "name": "Kaitlyn", "source": "https://roxanegay.com/about/", "note": "Executive assistant. Her page asks that a request go to one contact only." },
+  "literaryswag-yahdon-israel": { "route": "email", "email": "yahdonisrael@gmail.com", "name": "Yahdon", "source": "http://yahdonisrael.com/contact", "note": "His own address for collaborations." },
+  "mychal-threets": { "route": "email", "email": "librarianmychal@gmail.com", "name": "Mychal", "source": "https://linktr.ee/mychalthreets", "note": "From his Linktree. Check it against his Instagram bio first." },
+  "black-authors-matter": { "route": "email", "email": "gwenrichardson123@gmail.com", "name": "Gwen", "source": "https://blackauthorsmattertv.com/", "note": "Interviews are pay-to-appear ($179), so expect a rate card back." },
+  "voir-dire-harvard": { "route": "email", "email": "voirdirepodcast@gmail.com", "source": "https://www.hks.harvard.edu/centers/wiener/programs/criminaljustice/news-events/voir-dire", "note": "The show looks dormant since 2022 and sits at the Kennedy School." },
+  "mahoganybooks": { "route": "form", "url": "https://docs.google.com/forms/d/1f9Xw262mDXGdNzrJFNXjfqZ8uT86AWUrtzGn_M0ExFQ/viewform", "source": "https://www.mahoganybooks.com/author-relations", "note": "Author appearance form. They do not consider any other contact." },
+  "wellread-black-girl": { "route": "form", "url": "https://gloryedim.com/contact", "source": "https://gloryedim.com/contact", "note": "General inquiries form." },
+  "npr-weekend-edition": { "route": "form", "url": "https://help.npr.org/contact/s/contact?show=Weekend+Edition+Sunday&request=Contact-an-NPR-show-or-podcast", "source": "https://www.npr.org/programs/weekend-edition-sunday/", "note": "Show contact form. A publisher publicist pitch is the stronger path." },
+  "sway-in-the": { "route": "form", "url": "https://swaysuniverse.com/contact/", "source": "https://swaysuniverse.com/contact/", "note": "General inquiries form, subject Press Release." },
+  "ameries-book-club": { "route": "form", "url": "https://docs.google.com/forms/d/e/1FAIpQLSenFYjRO0bfz4zhKiVIN4g4ps8OtjA74Chf6-fjieOaZgnk7Q/viewform", "source": "https://www.newleafliterary.com/contact/", "note": "Event request form at her agency, New Leaf Literary." },
+  "noname-book-club": { "route": "dm", "url": "https://www.instagram.com/nonamereads/", "source": "https://www.patreon.com/nonamebooks", "note": "No email or form published. Instagram message." },
+  "earn-your-leisure": { "route": "dm", "url": "https://www.instagram.com/earnyourleisure/", "source": "https://www.earnyourleisure.com/contact", "note": "No booking address published. Check the handle before sending." }
+}

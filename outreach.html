@@ -15,11 +15,15 @@ body{margin:0;background:var(--parchment);color:var(--ink);font-family:var(--san
 a{color:var(--forest);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px;border-radius:8px}
 .wrap{max-width:900px;margin:0 auto;padding:0 26px}
-.top{background:var(--forest-deep);padding:18px 0 20px}
-.top .wrap{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
-.brand{margin:0;font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;color:#fff}
-.top a{color:var(--gold-soft);font-size:14px}
-main{padding:26px 0 60px}
+.top{background:var(--forest-deep);padding:16px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.brand{margin:0;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;color:#fff}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:-12px}
+.nav a{color:#C2CBC0;font-size:14px;font-weight:500;text-decoration:none;padding:6px 12px;border-radius:999px}
+.nav a:hover{color:#fff}
+.nav a[aria-current="page"]{background:rgba(211,182,108,.16);color:var(--gold-soft)}
+.title{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.05;margin:0 0 20px;color:var(--forest-deep)}
+main.wrap{padding-top:30px;padding-bottom:60px}
 .panel{background:var(--paper);border-radius:18px;box-shadow:var(--lift);padding:22px 24px;margin-bottom:22px}
 h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;margin:0 0 6px;color:var(--forest-deep)}
 .lede{color:var(--sage);margin:0 0 14px;max-width:62ch}
@@ -41,24 +45,36 @@ button.stop{background:var(--brick)}
 .row .why{font-size:14px;margin-top:4px}
 form{display:grid;grid-template-columns:1.3fr 1fr auto;gap:8px;margin-top:10px}
 form .peg{grid-column:1/-1}
-input{width:100%;font:15px var(--sans);color:var(--ink);background:#fff;border:1px solid #E0D6BE;border-radius:10px;padding:9px 12px}
-input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+form .alt{grid-column:1/-1;display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+input,select,textarea{width:100%;font:15px var(--sans);color:var(--ink);background:#fff;border:1px solid #E0D6BE;border-radius:10px;padding:9px 12px}
+textarea{min-height:96px;resize:vertical;line-height:1.5}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 0}
+.acts a.btn{font:600 14px var(--sans);border-radius:999px;padding:9px 18px;background:#EDE6D2;color:var(--forest-deep);text-decoration:none}
+.acts a.btn:hover{background:#E4DAC0}
+.hint{background:#F3EEDD;border-radius:12px;padding:12px 14px;margin-top:10px;font-size:14px}
+.hint p{margin:0 0 8px}
+button.quiet[aria-pressed="true"]{background:var(--forest);color:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
 label{position:absolute;left:-9999px}
 pre{white-space:pre-wrap;font:14px/1.55 var(--sans);background:#fff;border-radius:12px;padding:14px 16px;margin:10px 0 0}
 details summary{cursor:pointer;color:var(--forest);font-size:14px;margin-top:6px}
 .empty{color:var(--sage)}
 .err{color:var(--brick);font-size:14px;min-height:20px;margin-top:8px}
-@media (max-width:640px){.wrap{padding:0 16px}.panel{padding:18px 16px}form{grid-template-columns:1fr}.brand{font-size:24px}}
+@media (max-width:640px){.wrap{padding:0 16px}main.wrap{padding-top:22px;padding-bottom:48px}.panel{padding:18px 16px}form,form .alt{grid-template-columns:1fr}.title{font-size:30px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><h1 class="brand">Outreach autopilot</h1><a href="/">Back to the portal</a></div></header>
+<header class="top"><div class="wrap"><p class="brand">Jarrett Adams</p>
+<nav class="nav" aria-label="Portal pages"><a href="/today">Today</a><a href="/">Board</a><a href="/outreach" aria-current="page">Outreach</a><a href="/creators">Creator feed</a></nav></div></header>
 <main class="wrap">
+  <h1 class="title">Outreach autopilot</h1>
   <section class="panel" id="status" aria-live="polite"></section>
+  <section class="panel"><h2>Ready to send by hand</h2><p class="lede">Some people only take a contact form or a direct message. The message is written for you: copy it, open their page, paste, then mark it sent.</p><div id="hand"></div></section>
   <section class="panel"><h2>Going out next</h2><p class="lede">Drafts wait here for a short while before they send themselves. Cancel one if it reads wrong.</p><div id="queue"></div></section>
-  <section class="panel"><h2>Needs a contact email</h2><p class="lede">The autopilot only writes to addresses the team has added. Add one and the entry joins the line.</p><div id="need"></div></section>
+  <section class="panel"><h2>Needs a way to reach them</h2><p class="lede">Where a route has been researched it is shown with its source. Check it, then accept it in one click, or type your own. Nothing is used until someone on the team says so.</p><div id="need"></div></section>
   <section class="panel"><h2>In line</h2><div id="ready"></div></section>
-  <section class="panel"><h2>Sent</h2><div id="sent"></div></section>
+  <section class="panel"><h2>Sent</h2><p class="lede">Mark what came of each one. The next drafts learn from the pitches that earned a reply.</p><div id="sent"></div></section>
+  <section class="panel"><h2>What is working</h2><div id="results"></div><form id="notes" style="grid-template-columns:1fr auto;align-items:end"><div><label for="notes-box">Notes for the next drafts</label><textarea id="notes-box" name="notes" maxlength="1200" placeholder="What you have noticed. For example: shorter subject lines get answered, lead with the library story for book people."></textarea></div><button type="submit">Save notes</button></form></section>
   <section class="panel"><h2>Not contacted, and why</h2><div id="blocked"></div></section>
   <div class="err" id="err" role="alert"></div>
 </main>
@@ -67,6 +83,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const when = iso => new Date(iso).toLocaleString([], { weekday:'short', month:'short', day:'numeric', hour:'numeric', minute:'2-digit' });
 let V = null;
+const OUT = [['replied','Replied'],['booked','Booked'],['declined','Declined'],['quiet','No reply']];
 
 function api(method, url, body){
   return fetch(url, { method, headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined, credentials:'same-origin' })
@@ -80,10 +97,19 @@ function contactForm(t, withPeg){
     <div><label for="e-${esc(t.id)}">Email for ${esc(t.title)}</label><input id="e-${esc(t.id)}" name="email" type="email" placeholder="Contact email" value="${esc(t.email)}" autocomplete="off"></div>
     <div><label for="n-${esc(t.id)}">Contact name for ${esc(t.title)}</label><input id="n-${esc(t.id)}" name="name" placeholder="First name (optional)" value="${esc(t.name)}" autocomplete="off"></div>
     <button type="submit">Save</button>
+    <div class="alt"><div><label for="u-${esc(t.id)}">Form or profile link for ${esc(t.title)}</label><input id="u-${esc(t.id)}" name="url" type="url" placeholder="Or a link to their form or profile" value="${esc(t.url)}" autocomplete="off"></div>
+    <div><label for="r-${esc(t.id)}">How to reach ${esc(t.title)}</label><select id="r-${esc(t.id)}" name="route"><option value="email"${t.route === 'email' ? ' selected' : ''}>Send by email</option><option value="form"${t.route === 'form' ? ' selected' : ''}>Paste into their form</option><option value="dm"${t.route === 'dm' ? ' selected' : ''}>Send as a direct message</option></select></div></div>
     ${withPeg ? `<div class="peg"><label for="p-${esc(t.id)}">News peg for ${esc(t.title)}</label><input id="p-${esc(t.id)}" name="peg" placeholder="News peg, in one sentence" value="${esc(t.peg)}" autocomplete="off"></div>` : ''}
   </form>`;
 }
-function row(t, extra){ return `<div class="row"><h3>${esc(t.title)}</h3><div class="meta">${esc(t.tier)}${t.email ? ' · ' + esc(t.email) : ''}</div>${extra || ''}</div>`; }
+const ROUTE = { email:'Email', form:'Contact form', dm:'Direct message' };
+const safe = u => /^https:\/\//i.test(u || '') ? u : '';
+function row(t, extra){ return `<div class="row"><h3>${esc(t.title)}</h3><div class="meta">${esc(t.tier)}${t.email ? ' · ' + esc(t.email) : (t.url ? ' · ' + ROUTE[t.route] : '')}</div>${extra || ''}</div>`; }
+function suggest(t){
+  const s = t.suggestion; if(!s) return '';
+  const what = s.route === 'email' ? 'Email ' + esc(s.email) : (s.route === 'dm' ? 'Direct message at ' : 'Contact form at ') + `<a href="${esc(safe(s.url))}" target="_blank" rel="noopener noreferrer">${esc(s.url.replace(/^https:\/\/(www\.)?/, '').slice(0, 48))}</a>`;
+  return `<div class="hint"><p><strong>Suggested:</strong> ${what}. ${esc(s.note || '')} ${safe(s.source) ? `<a href="${esc(s.source)}" target="_blank" rel="noopener noreferrer">Check the source</a>` : ''}</p><button data-accept="${esc(t.id)}">Use this</button></div>`;
+}
 function list(el, html, empty){ $(el).innerHTML = html || `<p class="empty">${empty}</p>`; }
 
 function render(){
@@ -102,17 +128,24 @@ function render(){
   const q = V.messages.filter(m => m.status === 'queued');
   list('#queue', q.map(m => `<div class="row"><h3>${esc(m.title)}</h3><div class="meta">To ${esc(m.to)} · ${dry ? 'logs' : 'sends'} after ${esc(when(m.sendAt))}</div><pre><strong>${esc(m.subject)}</strong>\n\n${esc(m.body)}</pre><p style="margin:10px 0 0"><button class="quiet" data-cancel="${esc(m.id)}">Cancel this one</button></p></div>`).join(''), 'Nothing waiting right now.');
 
+  const hand = V.messages.filter(m => m.status === 'ready');
+  list('#hand', hand.map(m => `<div class="row"><h3>${esc(m.title)}</h3><div class="meta">${esc(ROUTE[m.route] || 'By hand')} · written ${esc(when(m.createdAt))}</div><pre id="b-${esc(m.id)}">${esc(m.body)}</pre><div class="acts"><button data-copy="${esc(m.id)}">Copy message</button>${safe(m.url) ? `<a class="btn" href="${esc(m.url)}" target="_blank" rel="noopener noreferrer">Open their page</a>` : ''}<button class="quiet" data-mark="${esc(m.id)}">Mark as sent</button><button class="quiet" data-skip="${esc(m.id)}">Skip</button></div></div>`).join(''), 'Nothing waiting for a person right now.');
+
   const T = V.targets;
   const need = T.filter(t => t.block && (t.block.code === 'contact' || t.block.code === 'failed'));
-  list('#need', need.map(t => row(t, (t.block.code === 'failed' ? `<div class="why">${esc(t.block.why)}</div>` : '') + contactForm(t, false))).join(''), 'Every open entry has a contact.');
+  list('#need', need.map(t => row(t, (t.block.code === 'failed' ? `<div class="why">${esc(t.block.why)}</div>` : '') + suggest(t) + contactForm(t, false))).join(''), 'Every open entry has a way in.');
 
-  const queuedIds = new Set(q.map(m => m.targetId));
+  const queuedIds = new Set(q.concat(hand).map(m => m.targetId));
   const ready = T.filter(t => !t.block && !queuedIds.has(t.id));
   list('#ready', ready.map(t => row(t, `<p style="margin:8px 0 0"><button class="quiet" data-hold="${esc(t.id)}">Hold this one</button></p>`)).join(''), 'No one is waiting in line.');
 
   const sent = V.messages.filter(m => ['sent','dry','failed','unknown','cancelled'].includes(m.status));
   const label = { sent:'Sent', dry:'Test only, not sent', failed:'Failed', unknown:'Interrupted, check the Sent folder', cancelled:'Cancelled' };
-  list('#sent', sent.map(m => `<div class="row"><h3>${esc(m.title)}</h3><div class="meta">${label[m.status]} · ${esc(m.to)} · ${esc(when(m.sentAt || m.createdAt))}${m.error ? ' · ' + esc(m.error) : ''}</div><details><summary>${esc(m.subject)}</summary><pre>${esc(m.body)}</pre></details></div>`).join(''), 'Nothing has gone out yet.');
+  list('#sent', sent.map(m => `<div class="row"><h3>${esc(m.title)}</h3><div class="meta">${label[m.status]}${m.sentBy ? ' by ' + esc(m.sentBy) : ''} · ${esc(m.to)} · ${esc(when(m.sentAt || m.createdAt))}${m.error ? ' · ' + esc(m.error) : ''}</div><details><summary>${esc(m.subject)}</summary><pre>${esc(m.body)}</pre></details>${m.status === 'sent' ? `<div class="acts" role="group" aria-label="What came of it">${OUT.map(o => `<button class="quiet" data-outcome="${o[0]}" data-msg="${esc(m.id)}" aria-pressed="${m.outcome === o[0]}">${o[1]}</button>`).join('')}</div>` : ''}</div>`).join(''), 'Nothing has gone out yet.');
+
+  const R = V.results || {}, keys = Object.keys(R);
+  $('#results').innerHTML = keys.length ? '<p style="margin:0 0 12px">' + keys.map(k => { const r = R[k]; return `${ROUTE[k] || k}: ${r.sent} sent, ${r.replied} replied, ${r.booked} booked, ${r.declined} declined, ${r.quiet} no reply`; }).join('<br>') + '</p>' : '<p class="empty" style="margin:0 0 12px">Nothing sent yet, so nothing to learn from. Results appear here once pitches go out and you mark what came back.</p>';
+  if(document.activeElement !== $('#notes-box')) $('#notes-box').value = V.notes || '';
 
   const blocked = T.filter(t => t.block && !['contact','failed'].includes(t.block.code));
   list('#blocked', blocked.map(t => {
@@ -125,21 +158,27 @@ function render(){
 }
 
 document.addEventListener('submit', e => {
+  if(e.target.id === 'notes'){ e.preventDefault(); api('POST', '/api/outreach/notes', { notes: $('#notes-box').value }); return; }
   const f = e.target.closest('form[data-id]'); if(!f) return;
   e.preventDefault();
   const t = V.targets.find(x => x.id === f.dataset.id);
-  api('POST', '/api/outreach/contact', { id: t.id, email: f.email.value, name: f.name.value, peg: f.peg ? f.peg.value : t.peg });
+  api('POST', '/api/outreach/contact', { id: t.id, email: f.email.value, url: f.url.value, route: f.route.value, name: f.name.value, peg: f.peg ? f.peg.value : t.peg });
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if(!b) return;
   const keep = id => { const t = V.targets.find(x => x.id === id); return { id, email: t.email, name: t.name, peg: t.peg }; };
   if(b.id === 'pause') api('POST', '/api/outreach/pause', { paused: !V.paused });
   else if(b.dataset.cancel) api('POST', '/api/outreach/cancel', { id: b.dataset.cancel });
+  else if(b.dataset.accept) api('POST', '/api/outreach/accept', { id: b.dataset.accept });
+  else if(b.dataset.copy){ const txt = $('#b-' + b.dataset.copy).textContent; (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => { b.textContent = 'Copied'; }, () => { const r = document.createRange(); r.selectNodeContents($('#b-' + b.dataset.copy)); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected, now copy'; }); }
+  else if(b.dataset.mark) api('POST', '/api/outreach/mark', { id: b.dataset.mark, sent: true });
+  else if(b.dataset.skip) api('POST', '/api/outreach/mark', { id: b.dataset.skip, sent: false });
+  else if(b.dataset.outcome) api('POST', '/api/outreach/outcome', { id: b.dataset.msg, outcome: b.getAttribute('aria-pressed') === 'true' ? '' : b.dataset.outcome });
   else if(b.dataset.hold) api('POST', '/api/outreach/contact', Object.assign(keep(b.dataset.hold), { hold: true }));
   else if(b.dataset.release) api('POST', '/api/outreach/contact', Object.assign(keep(b.dataset.release), { hold: false }));
 });
 api('GET', '/api/outreach');
-setInterval(() => { if(!document.querySelector('input:focus')) api('GET', '/api/outreach'); }, 60000);
+setInterval(() => { if(!document.querySelector('input:focus,textarea:focus,select:focus')) api('GET', '/api/outreach'); }, 60000);
 </script>
 </body>
 </html>

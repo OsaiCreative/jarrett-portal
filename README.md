@@ -61,3 +61,27 @@ It never writes to tier 1 shows (those go through PRH), anything on the
 someone has already marked working or beyond, or the same address twice. It
 only uses contact emails the team has entered on the page. Edit
 `outreach-profile.txt` to change the facts a draft is allowed to state.
+
+## Reaching people without an email
+
+Some entries only take a contact form or a direct message. On `/outreach` those get a written message under "Ready to send by hand": copy it, open their page, paste, mark it sent. Researched routes appear as suggestions with a source link and need one click to accept. Mark what came of each pitch (replied, booked, declined, no reply) and save notes; the next drafts learn from them.
+
+## Today
+
+`/today` is where everyone lands after signing in. It gathers what needs a person right now from the board, the outreach queue, the creator feed and the ideas board, with the next dates and the latest changes underneath. It has no settings and stores nothing.
+
+## Ideas board
+
+On `/creators`, above the feed. Save a video from the feed (or type an idea of your own) and move it along: idea, scripted, filmed, posted. Nothing is posted for you; it is a shared list.
+
+## Creator feed
+
+`/creators` lists the strongest recent videos from law, justice and education creators with a breakdown of why each travelled and a version Jarrett could make.
+
+| Variable | What it does |
+|---|---|
+| `YOUTUBE_API_KEY` | Turns on YouTube and Shorts (Google Cloud, YouTube Data API v3, free tier). Checked daily. |
+| `APIFY_TOKEN` | Turns on TikTok and Instagram through Apify scrapers (paid by usage). Checked weekly. |
+| `ANTHROPIC_API_KEY` | Writes the breakdowns. Without it videos are listed bare. |
+| `CREATORS_TOPICS`, `CREATORS_HASHTAGS` | Comma lists to change what is searched. |
+

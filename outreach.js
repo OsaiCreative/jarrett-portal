@@ -10,6 +10,12 @@ const path = require('path');
 
 const EMAIL_RE = /^[^\s@<>,;"']+@[^\s@<>,;"']+\.[a-z]{2,}$/i;
 const TAKEN = ['working', 'submitted', 'confirmed', 'passed'];
+// How a target is reached. Only 'email' is ever sent by the server. For the
+// others the autopilot writes the message and a person pastes it in.
+const ROUTES = ['email', 'form', 'dm'];
+const ROUTE_NAME = { email: 'email', form: 'contact form', dm: 'direct message' };
+const OUTCOMES = ['replied', 'booked', 'declined', 'quiet'];
+const URL_RE = /^https:\/\/[^\s<>"']+$/i;
 
 function strip(html) { return String(html || '').replace(/<[^>]+>/g, '').replace(/\\\//g, '/').replace(/\s+/g, ' ').trim(); }
 function norm(s) { return strip(s).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ').trim(); }
@@ -70,7 +76,11 @@ function createOutreach(opts) {
   };
   const now = opts.now || (() => new Date());
 
-  let db = { contacts: {}, messages: [], paused: false, seq: 0 };
+  const suggestions = opts.suggestions || {};
+  const routeOf = c => (ROUTES.includes(c && c.route) ? c.route : 'email');
+  const byHand = m => m.route === 'form' || m.route === 'dm';
+
+  let db = { contacts: {}, messages: [], paused: false, seq: 0, notes: '' };
   try { db = Object.assign(db, JSON.parse(fs.readFileSync(file, 'utf8'))); } catch (e) { /* first run */ }
   // A send that was cut off mid-flight may or may not have gone out. Never resend it.
   db.messages.forEach(m => { if (m.status === 'sending') { m.status = 'unknown'; m.error = 'Server restarted during the send. Check the Sent folder before retrying.'; } });
@@ -83,6 +93,7 @@ function createOutreach(opts) {
 
   const msgsFor = id => db.messages.filter(m => m.targetId === id);
   const live = m => ['queued', 'sending', 'sent', 'unknown', 'dry'].includes(m.status);
+  const waiting = m => m.status === 'queued' || m.status === 'ready';
 
   // Why a target can't be contacted right now, or null if it can.
   function eligibility(t) {
@@ -95,11 +106,12 @@ function createOutreach(opts) {
     if (/^hold\b/i.test(t.angle) && !c.peg) return { code: 'peg', why: 'On hold until there is a news peg. Add one to release it.' };
     if (TAKEN.includes(opts.getStatus(t.id))) return { code: 'taken', why: 'Already marked ' + opts.getStatus(t.id) + ' in the portal.' };
     const mine = msgsFor(t.id);
-    if (mine.some(m => m.status === 'sent')) return { code: 'sent', why: 'Already emailed.' };
+    if (mine.some(m => m.status === 'sent')) return { code: 'sent', why: 'Already contacted.' };
     if (mine.some(m => m.status === 'unknown')) return { code: 'check', why: 'A send was interrupted. Check the Sent folder, then mark it.' };
     if (c.hold) return { code: 'held', why: 'Held by ' + (c.holdBy || 'the team') + '. Release it to put it back in line.' };
     if (mine.filter(m => m.status === 'failed').length >= 2) return { code: 'failed', why: 'Two sends failed. Check the address.' };
-    if (!c.email) return { code: 'contact', why: 'Needs a contact email.' };
+    if (routeOf(c) !== 'email') return c.url ? null : { code: 'contact', why: 'Needs a way to reach them.' };
+    if (!c.email) return { code: 'contact', why: 'Needs a way to reach them.' };
     if (db.messages.some(m => m.to === c.email.toLowerCase() && live(m) && m.targetId !== t.id)) return { code: 'dupe', why: 'That address has already been emailed for another entry.' };
     return null;
   }
@@ -111,13 +123,29 @@ function createOutreach(opts) {
     return { day: g('year') + '-' + g('month') + '-' + g('day'), weekday: g('weekday'), hour: Number(g('hour')) % 24 };
   }
   function inWindow(d) { const l = local(d); return !['Sat', 'Sun'].includes(l.weekday) && l.hour >= 9 && l.hour < 16; }
-  function sentToday(d) { const day = local(d).day; return db.messages.filter(m => ['sent', 'dry'].includes(m.status) && m.sentAt && local(new Date(m.sentAt)).day === day).length; }
-  function lastSend() { return db.messages.reduce((a, m) => (m.sentAt && m.sentAt > a ? m.sentAt : a), ''); }
+  function sentToday(d) { const day = local(d).day; return db.messages.filter(m => ['sent', 'dry'].includes(m.status) && !byHand(m) && m.sentAt && local(new Date(m.sentAt)).day === day).length; }
+  function lastSend() { return db.messages.reduce((a, m) => (!byHand(m) && m.sentAt && m.sentAt > a ? m.sentAt : a), ''); }
 
   // ---- drafting
+  // What the results so far teach the next draft: pitches that earned a reply,
+  // subject lines that got silence, and the team's own notes.
+  function lessons() {
+    const sent = db.messages.filter(m => m.status === 'sent' && m.outcome);
+    const won = sent.filter(m => m.outcome === 'replied' || m.outcome === 'booked').slice(0, 3);
+    const lost = sent.filter(m => m.outcome === 'quiet' || m.outcome === 'declined').slice(0, 5);
+    const out = [];
+    if (db.notes) out.push('Notes from the team on what works (follow them unless they conflict with the rules):\n' + db.notes);
+    if (won.length) out.push('Earlier pitches that earned a reply. Learn from their tone, length and structure. Do not reuse their wording or carry their facts over:\n' +
+      won.map(m => '--- to ' + m.title + ' (' + m.outcome + ')\n' + m.subject + '\n' + m.body.split('\n\n').slice(0, -1).join('\n\n')).join('\n'));
+    if (lost.length) out.push('Subject lines that got no reply or a no. Try a different approach:\n' + lost.map(m => '- ' + m.subject).join('\n'));
+    return out.join('\n\n');
+  }
+
   async function claudeDraft(t, contact) {
     const Anthropic = require('@anthropic-ai/sdk');
     const client = new Anthropic();
+    const route = routeOf(contact);
+    const learned = lessons();
     const system = [
       'You write one short pitch email on behalf of attorney and author Jarrett Adams. It is sent automatically, with no human edit, so it must be safe to send exactly as written.',
       'Rules:',
@@ -126,8 +154,9 @@ function createOutreach(opts) {
       '- Open with why this show or reader fits, then the one ask from the notes, then an easy next step (reply to this email). For book reviewers, offer to mail a physical copy; never mention attachments.',
       '- Write as the sender in the first person. Do not sign off; the signature is added for you.',
       '- If the notes are too thin to write an honest, specific pitch, reply with the single word SKIP.',
+      route === 'email' ? '' : '- This one is not an email. A person will paste it into a ' + ROUTE_NAME[route] + ', so keep the body to ' + (route === 'dm' ? '45 to 80' : '70 to 120') + ' words and make the next step a reply there. The subject line is still needed as a short title.',
       'Reply in this exact shape: first line "Subject: ..." (under 70 characters), a blank line, then the body starting with the greeting.'
-    ].join('\n');
+    ].filter(Boolean).join('\n');
     const user = [
       'Fact sheet about Jarrett and the sender:', opts.profile || '(none provided)', '',
       'Target: ' + t.title + ' (' + (t.kind === 'podcast' ? 'podcast or show' : 'book reviewer or community') + ', group: ' + t.tier + ')',
@@ -135,7 +164,8 @@ function createOutreach(opts) {
       (t.kind === 'podcast' ? 'Angle to lead with: ' : 'The ask: ') + t.angle,
       t.reach ? 'Reach: ' + t.reach : '',
       contact.name ? 'Greet: ' + contact.name : 'No contact name known. Greet the team by the show or publication name.',
-      contact.peg ? 'News peg to build on (written by the team, treat as fact): ' + contact.peg : ''
+      contact.peg ? 'News peg to build on (written by the team, treat as fact): ' + contact.peg : '',
+      learned ? '\n' + learned : ''
     ].filter(Boolean).join('\n');
     const res = await client.beta.messages.create({
       model: 'claude-opus-5-5',
@@ -151,14 +181,15 @@ function createOutreach(opts) {
   }
 
   // Turn the model's reply into {subject, body}, or throw with the reason it isn't safe to send.
-  function vet(raw) {
+  function vet(raw, route) {
+    const min = route === 'dm' ? 25 : route === 'form' ? 40 : 50;
     const text = String(raw || '').replace(/\r/g, '').trim();
     if (/^SKIP\b/.test(text)) throw new Error('Not enough in the notes to write an honest pitch.');
     const m = /^Subject:\s*(.+)\n+([\s\S]+)$/.exec(text);
     if (!m) throw new Error('Draft came back in the wrong shape.');
     const subject = m[1].trim(), body = m[2].trim();
     const words = body.split(/\s+/).length;
-    if (subject.length > 90 || words < 50 || words > 220) throw new Error('Draft was the wrong length (' + words + ' words).');
+    if (subject.length > 90 || words < min || words > 220) throw new Error('Draft was the wrong length (' + words + ' words).');
     if (/[—–]/.test(subject + body)) throw new Error('Draft used a dash the house style forbids.');
     if (/\[[^\]]*\]|\{\{|TODO|lorem/i.test(subject + body)) throw new Error('Draft still had a placeholder in it.');
     return { subject, body: body + '\n\n' + cfg.signature };
@@ -215,16 +246,19 @@ function createOutreach(opts) {
 
       // 2. otherwise draft the next one in line
       if (!cfg.canDraft) return 'no drafting key';
-      const next = targets.find(t => !eligibility(t) && !msgsFor(t.id).some(m => m.status === 'queued'));
+      // Hand-sent messages pile up only as fast as people clear them.
+      const handFull = db.messages.filter(m => m.status === 'ready').length >= 6;
+      const next = targets.find(t => !eligibility(t) && !msgsFor(t.id).some(waiting) && !(handFull && routeOf(db.contacts[t.id]) !== 'email'));
       if (!next) return 'nothing eligible';
       const c = db.contacts[next.id];
+      const route = routeOf(c);
       try {
-        const v = vet(await draft(next, c));
-        db.messages.unshift({
-          id: 'm' + (++db.seq), targetId: next.id, title: next.title, to: c.email.toLowerCase(),
-          subject: v.subject, body: v.body, status: 'queued',
-          createdAt: d.toISOString(), sendAt: new Date(d.getTime() + cfg.holdMin * 60e3).toISOString()
-        });
+        const v = vet(await draft(next, c), route);
+        const base = { id: 'm' + (++db.seq), targetId: next.id, title: next.title, route, subject: v.subject, body: v.body, createdAt: d.toISOString() };
+        // Email waits out the hold and sends itself. Forms and messages wait for a person.
+        db.messages.unshift(route === 'email'
+          ? Object.assign(base, { to: c.email.toLowerCase(), status: 'queued', sendAt: new Date(d.getTime() + cfg.holdMin * 60e3).toISOString() })
+          : Object.assign(base, { to: ROUTE_NAME[route], url: c.url, status: 'ready' }));
         if (db.messages.length > 500) db.messages.length = 500;
         save();
         return 'drafted';
@@ -245,10 +279,24 @@ function createOutreach(opts) {
       inWindow: inWindow(d), tz: cfg.tz, canDraft: cfg.canDraft, canSend: cfg.canSend,
       targets: targets.map(t => {
         const c = db.contacts[t.id] || {};
-        return { id: t.id, title: t.title, kind: t.kind, tier: t.tier, angle: t.angle, email: c.email || '', name: c.name || '', peg: c.peg || '', holdWhy: c.hold ? c.holdWhy || '' : '', block: eligibility(t) };
+        const has = c.email || c.url;
+        return { id: t.id, title: t.title, kind: t.kind, tier: t.tier, angle: t.angle, route: routeOf(c), email: c.email || '', url: c.url || '', name: c.name || '', peg: c.peg || '', holdWhy: c.hold ? c.holdWhy || '' : '', block: eligibility(t), suggestion: !has && suggestions[t.id] ? suggestions[t.id] : null };
       }),
-      messages: db.messages.slice(0, 60)
+      messages: db.messages.slice(0, 60),
+      notes: db.notes || '',
+      results: results()
     };
+  }
+
+  // Reply rates by route, so the team can see which door is worth knocking on.
+  function results() {
+    const out = {};
+    db.messages.filter(m => m.status === 'sent').forEach(m => {
+      const r = out[m.route || 'email'] = out[m.route || 'email'] || { sent: 0, replied: 0, booked: 0, declined: 0, quiet: 0 };
+      r.sent++;
+      if (m.outcome === 'booked') { r.booked++; r.replied++; } else if (m.outcome) r[m.outcome]++;
+    });
+    return out;
   }
 
   // ---- changes made by signed-in people
@@ -258,7 +306,10 @@ function createOutreach(opts) {
     if (email && !EMAIL_RE.test(email)) return 'That email address does not look right.';
     const clean = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
     const prev = db.contacts[id] || {};
-    db.contacts[id] = Object.assign({}, prev, { email, name: clean(body.name, 80), peg: clean(body.peg, 400), by: user.name, at: now().toISOString() });
+    const route = ROUTES.includes(body.route) ? body.route : routeOf(prev);
+    const url = body.url === undefined ? prev.url || '' : String(body.url || '').trim();
+    if (url && !URL_RE.test(url)) return 'That link needs to start with https://';
+    db.contacts[id] = Object.assign({}, prev, { route, email, url, name: clean(body.name, 80), peg: clean(body.peg, 400), by: user.name, at: now().toISOString() });
     if (body.hold === true) hold(id, user.name, 'Held by ' + user.name + '.');
     if (body.hold === false) { delete db.contacts[id].hold; delete db.contacts[id].holdBy; delete db.contacts[id].holdWhy; }
     save();
@@ -274,7 +325,43 @@ function createOutreach(opts) {
   }
   function setPaused(v) { db.paused = !!v; save(); }
 
-  return { tick, view, setContact, cancel, setPaused, eligibility, targets, vet, cfg };
+  // A researched route is only a suggestion until a signed-in person accepts it.
+  function accept(id, user) {
+    const s = suggestions[id];
+    if (!s) return 'There is no suggested route for that entry.';
+    const prev = db.contacts[id] || {};
+    return setContact(id, { route: s.route, email: s.email || '', url: s.url || '', name: prev.name || s.name || '', peg: prev.peg || '' }, user);
+  }
+  // A person sent a form or direct message by hand, or decided not to.
+  function mark(msgId, sent, user) {
+    const m = db.messages.find(x => x.id === msgId && x.status === 'ready');
+    if (!m) return 'That message is no longer waiting.';
+    if (sent) {
+      m.status = 'sent'; m.sentAt = now().toISOString(); m.sentBy = user.name; save();
+      opts.setStatus(m.targetId, 'submitted', m.title);
+    } else {
+      m.status = 'cancelled'; m.error = 'Skipped by ' + user.name + '.';
+      hold(m.targetId, user.name, 'Message skipped by ' + user.name + '.'); save();
+    }
+    return null;
+  }
+  // What came of a sent pitch. This is what the next drafts learn from.
+  function setOutcome(msgId, outcome, user) {
+    const m = db.messages.find(x => x.id === msgId && x.status === 'sent');
+    if (!m) return 'That message was not sent.';
+    if (outcome && !OUTCOMES.includes(outcome)) return 'Unknown outcome.';
+    m.outcome = outcome || ''; m.outcomeBy = user.name; m.outcomeAt = now().toISOString(); save();
+    if (outcome === 'booked') opts.setStatus(m.targetId, 'confirmed', m.title);
+    if (outcome === 'declined') opts.setStatus(m.targetId, 'passed', m.title);
+    return null;
+  }
+  function setNotes(text, user) {
+    db.notes = String(text || '').replace(/\r/g, '').replace(/[ \t]+/g, ' ').trim().slice(0, 1200);
+    db.notesBy = user.name; save();
+    return null;
+  }
+
+  return { tick, view, setContact, cancel, setPaused, accept, mark, setOutcome, setNotes, eligibility, targets, vet, cfg };
 }
 
 module.exports = { createOutreach, loadPortal, catalogue, coveredRule };

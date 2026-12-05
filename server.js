@@ -24,7 +24,12 @@ if (!CONFIGURED) console.error('[portal] PORTAL_USERS / SESSION_SECRET missing �
 
 const INDEX = fs.readFileSync(path.join(__dirname, 'index.html'));
 const OUTREACH_PAGE = fs.readFileSync(path.join(__dirname, 'outreach.html'));
+const CREATORS_PAGE = fs.readFileSync(path.join(__dirname, 'creators.html'));
+const TODAY_PAGE = fs.readFileSync(path.join(__dirname, 'today.html'));
 const { createOutreach, loadPortal } = require('./outreach');
+const { createCreators } = require('./creators');
+const { createIdeas } = require('./ideas');
+const { buildToday } = require('./today');
 
 // ------------------------------------------------------------------ state
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -76,17 +81,40 @@ function applyChange(kind, id, value, label, user, opts) {
 // Off unless OUTREACH_MODE is 'dry' or 'live'. See outreach.js for the rules.
 let profile = '';
 try { profile = fs.readFileSync(path.join(__dirname, 'outreach-profile.txt'), 'utf8'); } catch (e) { /* optional */ }
+let suggestions = {};
+try { suggestions = JSON.parse(fs.readFileSync(path.join(__dirname, 'outreach-routes.json'), 'utf8')); } catch (e) { /* optional */ }
 const AUTOPILOT = { name: 'Autopilot' };
+const PORTAL = loadPortal(INDEX);
 const outreach = createOutreach({
   dataDir: DATA_DIR,
-  portal: loadPortal(INDEX),
+  portal: PORTAL,
   profile,
+  suggestions,
   getStatus: id => state.s[id] || 'todo',
   setStatus: (id, value, label) => { if (applyChange('s', id, value, label, AUTOPILOT, {})) persist(); }
 });
 if (outreach.cfg.mode !== 'off') {
   setInterval(() => outreach.tick().then(r => { if (!['idle', 'holding', 'outside hours', 'nothing eligible', 'spacing', 'cap reached'].includes(r)) console.log('[outreach]', r); })
     .catch(e => console.error('[outreach] error', e && e.message)), 5 * 60e3).unref();
+}
+
+// ------------------------------------------------------------------ creator feed
+// On when YOUTUBE_API_KEY or APIFY_TOKEN is set. Read-only. See creators.js.
+const creators = createCreators({ dataDir: DATA_DIR, profile });
+let creatorsForced = 0;
+function runCreators(force) {
+  creators.refresh(force).then(r => { if (!['idle', 'up to date'].includes(r)) console.log('[creators]', r); })
+    .catch(e => console.error('[creators] error', e && e.message));
+}
+if (creators.cfg.on) {
+  setTimeout(runCreators, 20e3).unref();
+  setInterval(runCreators, 60 * 60e3).unref();
+}
+
+// ------------------------------------------------------------------ ideas board and the Today briefing
+const ideas = createIdeas({ dataDir: DATA_DIR });
+function todayView(user) {
+  return Object.assign(buildToday({ portal: PORTAL, state, outreach: outreach.view(), creators: creators.view(), ideas: ideas.view(), tz: outreach.cfg.tz }), { me: { name: user.name } });
 }
 
 // ------------------------------------------------------------------ auth
@@ -203,7 +231,7 @@ const server = http.createServer(async (req, res) => {
     if (!CONFIGURED) return send(res, 503, 'Portal is not configured yet.', { 'Content-Type': 'text/plain' });
 
     if (p === '/login' && req.method === 'GET') {
-      if (readSession(req)) return send(res, 302, '', { Location: '/' });
+      if (readSession(req)) return send(res, 302, '', { Location: '/today' });
       return send(res, 200, loginPage(''), { 'Content-Type': 'text/html; charset=utf-8' });
     }
     if (p === '/login' && req.method === 'POST') {
@@ -215,7 +243,7 @@ const server = http.createServer(async (req, res) => {
       if (u && verifyPassword(form.get('password') || '', u.hash)) {
         fails.delete(ip);
         console.log('[portal] sign-in', username);
-        return send(res, 302, '', { Location: '/', 'Set-Cookie': cookie(req, makeSession(username), SESSION_DAYS * 86400) });
+        return send(res, 302, '', { Location: '/today', 'Set-Cookie': cookie(req, makeSession(username), SESSION_DAYS * 86400) });
       }
       noteFail(ip);
       return send(res, 401, loginPage('That name and password don\'t match.'), { 'Content-Type': 'text/html; charset=utf-8' });
@@ -233,6 +261,28 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/state' && req.method === 'GET') return json(res, 200, publicState(user));
 
+    if (p === '/today') return send(res, 200, TODAY_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (p === '/api/today' && req.method === 'GET') return json(res, 200, todayView(user));
+    if (p === '/api/ideas' && req.method === 'GET') return json(res, 200, ideas.view());
+    if (p.startsWith('/api/ideas/') && req.method === 'POST') {
+      if (!String(req.headers['content-type'] || '').includes('application/json')) return json(res, 415, { error: 'json only' });
+      const body = JSON.parse(await readBody(req, 16 * 1024) || '{}');
+      let err = null;
+      if (p === '/api/ideas/add') err = ideas.add(body, user);
+      else if (p === '/api/ideas/update') err = ideas.update(String(body.id || ''), body, user);
+      else return json(res, 404, { error: 'not found' });
+      return json(res, err ? 400 : 200, Object.assign({ error: err }, ideas.view()));
+    }
+
+    if (p === '/creators') return send(res, 200, CREATORS_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (p === '/api/creators' && req.method === 'GET') return json(res, 200, creators.view());
+    if (p === '/api/creators/refresh' && req.method === 'POST') {
+      if (!/application\/json/.test(req.headers['content-type'] || '')) return json(res, 415, { error: 'JSON only' });
+      if (Date.now() - creatorsForced < 30 * 60e3) return json(res, 429, Object.assign({ error: 'Refreshed a little while ago. Try again in half an hour.' }, creators.view()));
+      creatorsForced = Date.now(); console.log('[creators] refresh asked by', user.username);
+      runCreators(true);
+      return json(res, 200, Object.assign({}, creators.view(), { busy: true }));
+    }
     if (p === '/outreach') return send(res, 200, OUTREACH_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
     if (p === '/api/outreach' && req.method === 'GET') return json(res, 200, outreach.view());
     if (p.startsWith('/api/outreach/') && req.method === 'POST') {
@@ -241,6 +291,10 @@ const server = http.createServer(async (req, res) => {
       let err = null;
       if (p === '/api/outreach/contact') err = outreach.setContact(String(body.id || ''), body, user);
       else if (p === '/api/outreach/cancel') err = outreach.cancel(String(body.id || ''), user);
+      else if (p === '/api/outreach/accept') err = outreach.accept(String(body.id || ''), user);
+      else if (p === '/api/outreach/mark') err = outreach.mark(String(body.id || ''), body.sent === true, user);
+      else if (p === '/api/outreach/outcome') err = outreach.setOutcome(String(body.id || ''), String(body.outcome || ''), user);
+      else if (p === '/api/outreach/notes') err = outreach.setNotes(body.notes, user);
       else if (p === '/api/outreach/pause') { outreach.setPaused(body.paused); console.log('[outreach]', body.paused ? 'paused' : 'resumed', 'by', user.username); }
       else return json(res, 404, { error: 'not found' });
       return json(res, err ? 400 : 200, Object.assign({ error: err }, outreach.view()));
@@ -273,4 +327,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, () => console.log('[portal] listening on', PORT, '· outreach:', outreach.cfg.mode, '· data in', DATA_DIR, '· users:', Object.keys(USERS).join(', ') || 'none'));
+server.listen(PORT, () => console.log('[portal] listening on', PORT, '· outreach:', outreach.cfg.mode, '· creators:', creators.cfg.on ? 'on' : 'off', '· data in', DATA_DIR, '· users:', Object.keys(USERS).join(', ') || 'none'));

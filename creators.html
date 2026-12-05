@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Creator feed · Jarrett Adams Opportunity Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--parchment:#F4EDDE;--paper:#FCF9F2;--ink:#1B241E;--forest:#24402F;--forest-deep:#18291F;--gold:#A98736;--gold-soft:#D3B66C;--gold-ink:#7E6420;--brick:#A3402A;--sage:#5E6E5B;--divider:#EEE5D2;
+--lift:0 1px 2px rgba(70,55,20,.05),0 10px 28px rgba(70,55,20,.07);--serif:'Cormorant Garamond',Georgia,serif;--sans:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--parchment);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
+a{color:var(--forest);text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px;border-radius:8px}
+.wrap{max-width:900px;margin:0 auto;padding:0 26px}
+.top{background:var(--forest-deep);padding:16px 0}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
+.brand{margin:0;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;color:#fff}
+.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:-12px}
+.nav a{color:#C2CBC0;font-size:14px;font-weight:500;text-decoration:none;padding:6px 12px;border-radius:999px}
+.nav a:hover{color:#fff}
+.nav a[aria-current="page"]{background:rgba(211,182,108,.16);color:var(--gold-soft)}
+.title{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.05;margin:0 0 20px;color:var(--forest-deep)}
+main.wrap{padding-top:30px;padding-bottom:60px}
+.panel{background:var(--paper);border-radius:18px;box-shadow:var(--lift);padding:22px 24px;margin-bottom:22px}
+h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;margin:0 0 6px;color:var(--forest-deep)}
+.lede{color:var(--sage);margin:0 0 14px;max-width:62ch}
+.state{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.state p{margin:0;max-width:60ch}
+.pill{display:inline-block;padding:3px 11px;border-radius:999px;font-size:13px;font-weight:600;background:#EDE6D2;color:var(--gold-ink)}
+.pill.on{background:#DDE8DC;color:var(--forest)}
+button{font:600 14px var(--sans);border:0;border-radius:999px;padding:9px 18px;cursor:pointer;background:var(--forest);color:#fff}
+button:hover{background:var(--forest-deep)}
+button.quiet{background:#EDE6D2;color:var(--forest-deep)}
+button.quiet:hover{background:#E4DAC0}
+button.quiet[aria-pressed="true"]{background:var(--forest);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 6px}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:4px 22px}
+.who div{padding:9px 0;border-top:1px solid var(--divider)}
+.who a{font-weight:600}
+.meta{color:var(--sage);font-size:13.5px}
+.card{display:grid;grid-template-columns:200px 1fr;gap:18px;padding:20px 0;border-top:1px solid var(--divider)}
+.card:first-child{border-top:0;padding-top:6px}
+.card img{width:200px;aspect-ratio:16/9;object-fit:cover;border-radius:12px;display:block;background:#EDE6D2}
+.card.bare{grid-template-columns:1fr}
+.card h3{margin:0 0 3px;font:600 17px/1.35 var(--sans)}
+.card h3 a{text-decoration:none}
+.card h3 a:hover{text-decoration:underline}
+dl{margin:12px 0 0}
+dt{font-weight:600;color:var(--gold-ink);font-size:14px;margin-top:9px}
+dd{margin:1px 0 0;max-width:66ch}
+.empty{color:var(--sage)}
+.idea{padding:15px 0;border-top:1px solid var(--divider)}
+.idea:first-child{border-top:0;padding-top:6px}
+.idea h3{margin:0;font:600 16px/1.35 var(--sans)}
+.idea p{margin:6px 0 0;max-width:66ch}
+.idea details{margin-top:6px}
+.idea summary{cursor:pointer;color:var(--forest);font-size:14px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.steps button{padding:6px 13px;font-size:13px}
+.steps input{flex:1 1 220px;min-width:0}
+form#new-idea{display:flex;gap:8px;margin-top:16px}
+input{width:100%;font:15px var(--sans);color:var(--ink);background:#fff;border:1px solid #E0D6BE;border-radius:10px;padding:9px 12px}
+input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
+label{position:absolute;left:-9999px}
+.card .save{margin-top:12px}
+.err{color:var(--brick);font-size:14px;min-height:20px;margin-top:8px}
+@media (max-width:640px){.wrap{padding:0 16px}main.wrap{padding-top:22px;padding-bottom:48px}.panel{padding:18px 16px}.title{font-size:30px}.card{grid-template-columns:1fr}.card img{width:100%}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><p class="brand">Jarrett Adams</p>
+<nav class="nav" aria-label="Portal pages"><a href="/today">Today</a><a href="/">Board</a><a href="/outreach">Outreach</a><a href="/creators" aria-current="page">Creator feed</a></nav></div></header>
+<main class="wrap">
+  <h1 class="title">Creator feed</h1>
+  <section class="panel" id="status" aria-live="polite"></section>
+  <section class="panel" id="ideas"><h2>Ideas board</h2><p class="lede">Videos Jarrett could make. Save one from the feed below or add your own, then move it along as it gets scripted, filmed and posted.</p><div id="board"></div>
+    <form id="new-idea"><label for="idea-title">New idea</label><input id="idea-title" name="title" maxlength="140" placeholder="Add an idea of your own, in one line" autocomplete="off"><button type="submit">Add</button></form></section>
+  <section class="panel"><h2>Creators to watch</h2><p class="lede">The people whose videos keep turning up in this feed, by total views on the videos found.</p><div id="who"></div></section>
+  <section class="panel"><h2>What travelled, and why</h2><p class="lede">The strongest recent videos in law, justice and education, each with a read on why it spread and a version Jarrett could make. The breakdowns are written from the title, caption and numbers, not from watching the video.</p><div class="filters" id="filters"></div><div id="feed"></div></section>
+  <div class="err" id="err" role="alert"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const big = n => n >= 1e6 ? (n / 1e6).toFixed(n >= 1e7 ? 0 : 1).replace(/\.0$/, '') + ' million' : n >= 1e3 ? Math.round(n / 1e3) + ' thousand' : String(n || 0);
+const day = iso => iso ? new Date(iso).toLocaleDateString([], { month:'short', day:'numeric' }) : '';
+const safe = u => /^https:\/\//i.test(u || '') ? u : '';
+let V = null, I = null, only = 'All';
+const STAGE = { idea:'Idea', scripted:'Scripted', filmed:'Filmed', posted:'Posted' };
+
+function ideasApi(url, body){
+  return fetch(url, { method: body ? 'POST' : 'GET', headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined, credentials:'same-origin' })
+    .then(r => { if(r.status === 401){ location.href = '/login'; throw new Error('signed out'); } return r.json(); })
+    .then(d => { $('#err').textContent = d.error || ''; I = d; renderIdeas(); render(); return d; })
+    .catch(e => { if(e.message !== 'signed out') $('#err').textContent = 'That did not save. Check your connection and try again.'; });
+}
+function renderIdeas(){
+  if(!I) return;
+  const live = I.ideas.filter(i => i.stage !== 'posted'), done = I.ideas.filter(i => i.stage === 'posted');
+  const card = i => `<div class="idea"><h3>${esc(i.title)}</h3><div class="meta">${esc(STAGE[i.stage])}${i.format ? ' · ' + esc(i.format) : ''} · added by ${esc(i.by)}${i.from && i.from.creator ? ' · after ' + (safe(i.from.url) ? `<a href="${esc(i.from.url)}" target="_blank" rel="noopener noreferrer">${esc(i.from.creator)}</a>` : esc(i.from.creator)) : ''}${i.stage === 'posted' && safe(i.link) ? ` · <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">watch it</a>` : ''}</div>
+    ${i.plan ? `<p>${esc(i.plan)}</p>` : ''}${i.hook ? `<details><summary>The hook that worked for them</summary><p>${esc(i.hook)}</p></details>` : ''}
+    ${i.stage === 'posted' ? '' : `<div class="steps">${['idea','scripted','filmed'].map(s => `<button class="quiet" data-idea="${esc(i.id)}" data-stage="${s}" aria-pressed="${i.stage === s}">${STAGE[s]}</button>`).join('')}
+      ${i.stage === 'filmed' ? `<label for="l-${esc(i.id)}">Link to the posted video</label><input id="l-${esc(i.id)}" type="url" placeholder="Link to the posted video (optional)" autocomplete="off"><button data-idea="${esc(i.id)}" data-stage="posted">Mark posted</button>` : ''}
+      <button class="quiet" data-idea="${esc(i.id)}" data-stage="dropped">Drop</button></div>`}</div>`;
+  $('#board').innerHTML = (live.length ? live.map(card).join('') : '<p class="empty">No ideas on the board yet. Save one from the feed below.</p>')
+    + (done.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--forest);font-size:14px">${done.length === 1 ? 'One video posted' : done.length + ' videos posted'}</summary>${done.map(card).join('')}</details>` : '');
+}
+
+function api(method, url){
+  return fetch(url, { method, headers: method === 'POST' ? {'Content-Type':'application/json'} : {}, body: method === 'POST' ? '{}' : undefined, credentials:'same-origin' })
+    .then(r => { if(r.status === 401){ location.href = '/login'; throw new Error('signed out'); } return r.json(); })
+    .then(d => { $('#err').textContent = d.error || ''; V = d; render(); })
+    .catch(e => { if(e.message !== 'signed out') $('#err').textContent = 'That did not load. Check your connection and try again.'; });
+}
+
+function render(){
+  if(!V) return;
+  let pill, line;
+  if(!V.on){ pill = '<span class="pill">Off</span>'; line = 'The feed is switched off on the server. It starts once a YouTube key or a scraper token is added.'; }
+  else {
+    pill = '<span class="pill on">Collecting</span>';
+    const src = [];
+    if(V.youtube) src.push('YouTube every day' + (V.ran.youtube ? ', last on ' + esc(day(V.ran.youtube)) : ''));
+    if(V.social) src.push('TikTok and Instagram every ' + (V.socialEveryDays === 7 ? 'week' : V.socialEveryDays + ' days') + (V.ran.tiktok ? ', last on ' + esc(day(V.ran.tiktok)) : ''));
+    line = 'Checks ' + src.join('; ') + '. Looks at the last ' + V.windowDays + ' days.';
+    if(!V.social) line += ' TikTok and Instagram are not connected yet.';
+    if(!V.youtube) line += ' YouTube is not connected yet.';
+    if(!V.canExplain) line += ' The drafting key is missing, so videos are listed without a breakdown.';
+    const bad = Object.keys(V.errors || {});
+    if(bad.length) line += ' <strong>Last check failed for ' + esc(bad.join(' and ')) + ': ' + esc(V.errors[bad[0]]) + '.</strong>';
+  }
+  $('#status').innerHTML = `<div class="state"><p>${pill} &nbsp;${line}</p>${V.on ? `<button id="refresh" ${V.busy ? 'disabled' : ''}>${V.busy ? 'Checking now' : 'Check now'}</button>` : ''}</div>`;
+
+  $('#who').innerHTML = V.creators.length ? '<div class="who">' + V.creators.map(c => `<div>${safe(c.url) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`}<div class="meta">${esc(c.platform)}${c.followers ? ' · ' + big(c.followers) + ' followers' : ''} · ${big(c.views)} views across ${c.videos === 1 ? 'one video' : c.videos + ' videos'}</div></div>`).join('') + '</div>' : '<p class="empty">No creators yet.</p>';
+
+  const kinds = ['All'].concat([...new Set(V.feed.map(v => v.platform))]);
+  if(!kinds.includes(only)) only = 'All';
+  $('#filters').innerHTML = kinds.length > 2 ? kinds.map(k => `<button class="quiet" data-only="${esc(k)}" aria-pressed="${k === only}">${esc(k)}</button>`).join('') : '';
+  const feed = V.feed.filter(v => only === 'All' || v.platform === only);
+  $('#feed').innerHTML = feed.length ? feed.map(v => {
+    const b = v.breakdown, th = safe(v.thumb), ratio = v.followers ? v.views / v.followers : 0;
+    const nums = [big(v.views) + ' views', ratio >= 2 ? Math.round(ratio) + ' times their following' : '', v.seconds ? (v.seconds < 90 ? v.seconds + ' seconds' : Math.round(v.seconds / 60) + ' minutes') : '', day(v.postedAt)].filter(Boolean).join(' · ');
+    return `<article class="card${th ? '' : ' bare'}">${th ? `<a href="${esc(safe(v.url))}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><img src="${esc(th)}" alt="" loading="lazy" referrerpolicy="no-referrer"></a>` : ''}<div>
+      <h3><a href="${esc(safe(v.url))}" target="_blank" rel="noopener noreferrer">${esc(v.title || 'Untitled video')}</a></h3>
+      <div class="meta">${esc(v.creator)} · ${esc(v.platform)}${b && b.format ? ' · ' + esc(b.format) : ''}</div>
+      <div class="meta">${esc(nums)}</div>
+      ${b ? `<dl><dt>The hook</dt><dd>${esc(b.hook)}</dd><dt>Why it travelled</dt><dd>${esc(b.why)}</dd><dt>Jarrett's version</dt><dd>${esc(b.how)}</dd></dl>` : '<p class="meta" style="margin:10px 0 0">Breakdown on the way.</p>'}
+      ${b && I ? (I.saved.includes(v.key) ? '<p class="meta save">On the ideas board.</p>' : `<button class="quiet save" data-save="${esc(v.key)}">Save as an idea</button>`) : ''}
+    </div></article>`;
+  }).join('') : `<p class="empty">${V.on ? 'Nothing collected yet. The first check runs shortly after the server starts.' : 'Nothing to show while the feed is off.'}</p>`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'refresh'){ b.disabled = true; b.textContent = 'Checking now'; api('POST', '/api/creators/refresh'); setTimeout(() => api('GET', '/api/creators'), 45000); }
+  else if(b.dataset.only){ only = b.dataset.only; render(); }
+  else if(b.dataset.save){ const v = V.feed.find(x => x.key === b.dataset.save); if(!v) return; b.disabled = true;
+    ideasApi('/api/ideas/add', { title: v.title, hook: v.breakdown.hook, plan: v.breakdown.how, format: v.breakdown.format, from: { key: v.key, url: v.url, title: v.title, creator: v.creator, platform: v.platform } }); }
+  else if(b.dataset.idea){ const box = $('#l-' + b.dataset.idea); const body = { id: b.dataset.idea, stage: b.dataset.stage };
+    if(b.dataset.stage === 'posted' && box) body.link = box.value;
+    ideasApi('/api/ideas/update', body); }
+});
+document.addEventListener('submit', e => {
+  if(e.target.id !== 'new-idea') return;
+  e.preventDefault();
+  const box = $('#idea-title'); if(!box.value.trim()) return;
+  ideasApi('/api/ideas/add', { title: box.value }).then(d => { if(d && !d.error) box.value = ''; });
+});
+ideasApi('/api/ideas');
+api('GET', '/api/creators');
+setInterval(() => api('GET', '/api/creators'), 5 * 60000);
+</script>
+</body>
+</html>
