@@ -7,6 +7,7 @@
 <title>Creator feed · Jarrett Adams Opportunity Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shell.css">
 <style>
 :root{--parchment:#F4EDDE;--paper:#FCF9F2;--ink:#1B241E;--forest:#24402F;--forest-deep:#18291F;--gold:#A98736;--gold-soft:#D3B66C;--gold-ink:#7E6420;--brick:#A3402A;--sage:#5E6E5B;--divider:#EEE5D2;
 --lift:0 1px 2px rgba(70,55,20,.05),0 10px 28px rgba(70,55,20,.07);--serif:'Cormorant Garamond',Georgia,serif;--sans:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif}
@@ -14,17 +15,22 @@
 body{margin:0;background:var(--parchment);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.55}
 a{color:var(--forest);text-underline-offset:3px}
 :focus-visible{outline:2px solid var(--gold-soft);outline-offset:3px;border-radius:8px}
-.wrap{max-width:900px;margin:0 auto;padding:0 26px}
-.top{background:var(--forest-deep);padding:16px 0}
-.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap}
-.brand{margin:0;font-family:var(--serif);font-weight:600;font-size:24px;line-height:1.1;color:#fff}
-.nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:-12px}
-.nav a{color:#C2CBC0;font-size:14px;font-weight:500;text-decoration:none;padding:6px 12px;border-radius:999px}
-.nav a:hover{color:#fff}
-.nav a[aria-current="page"]{background:rgba(211,182,108,.16);color:var(--gold-soft)}
-.title{font-family:var(--serif);font-weight:600;font-size:38px;line-height:1.05;margin:0 0 20px;color:var(--forest-deep)}
-main.wrap{padding-top:30px;padding-bottom:60px}
-.panel{background:var(--paper);border-radius:18px;box-shadow:var(--lift);padding:22px 24px;margin-bottom:22px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 32px}
+.title{font-family:var(--serif);font-weight:600;font-size:42px;line-height:1.05;margin:0;color:var(--forest-deep)}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px 28px;flex-wrap:wrap;margin:0 0 22px}
+.head .state{flex:1 1 420px;justify-content:flex-end;gap:14px}
+.head .state p{font-size:14px;color:var(--sage);max-width:64ch;text-align:right}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.cols>*{min-width:0}
+.kan{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:6px}
+.lane{background:#F3EEDD;border-radius:14px;padding:12px 12px 6px;min-height:120px}
+.lane h3{margin:0 2px 8px;font:600 14px var(--sans);color:var(--forest-deep);display:flex;justify-content:space-between}
+.lane h3 span{font-weight:500;color:var(--sage)}
+.lane .none{font-size:13.5px;color:var(--sage);margin:0 2px 8px}
+@media (max-width:1180px){.cols{grid-template-columns:1fr}.kan{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1000px){.head .state p{text-align:left}.head .state{justify-content:flex-start}}
+main.wrap{padding-top:32px;padding-bottom:64px}
+.panel{background:var(--paper);border-radius:18px;box-shadow:var(--lift);padding:22px 24px;margin-bottom:20px}
 h2{font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.15;margin:0 0 6px;color:var(--forest-deep)}
 .lede{color:var(--sage);margin:0 0 14px;max-width:62ch}
 .state{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
@@ -53,34 +59,33 @@ dl{margin:12px 0 0}
 dt{font-weight:600;color:var(--gold-ink);font-size:14px;margin-top:9px}
 dd{margin:1px 0 0;max-width:66ch}
 .empty{color:var(--sage)}
-.idea{padding:15px 0;border-top:1px solid var(--divider)}
-.idea:first-child{border-top:0;padding-top:6px}
-.idea h3{margin:0;font:600 16px/1.35 var(--sans)}
-.idea p{margin:6px 0 0;max-width:66ch}
+.idea{background:var(--paper);border-radius:12px;padding:12px 13px;margin-bottom:8px;box-shadow:0 1px 2px rgba(70,55,20,.06)}
+.idea h4{margin:0 0 2px;font:600 14.5px/1.35 var(--sans)}
+.idea p{margin:6px 0 0;font-size:14px}
 .idea details{margin-top:6px}
-.idea summary{cursor:pointer;color:var(--forest);font-size:14px}
+.idea summary{cursor:pointer;color:var(--forest);font-size:13.5px}
+.idea input{margin-top:8px;font-size:14px;padding:7px 10px}
 .steps{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.steps button{padding:6px 13px;font-size:13px}
-.steps input{flex:1 1 220px;min-width:0}
+.steps button{padding:6px 12px;font-size:13px}
 form#new-idea{display:flex;gap:8px;margin-top:16px}
 input{width:100%;font:15px var(--sans);color:var(--ink);background:#fff;border:1px solid #E0D6BE;border-radius:10px;padding:9px 12px}
 input:focus{outline:2px solid var(--gold-soft);border-color:var(--gold)}
 label{position:absolute;left:-9999px}
 .card .save{margin-top:12px}
 .err{color:var(--brick);font-size:14px;min-height:20px;margin-top:8px}
-@media (max-width:640px){.wrap{padding:0 16px}main.wrap{padding-top:22px;padding-bottom:48px}.panel{padding:18px 16px}.title{font-size:30px}.card{grid-template-columns:1fr}.card img{width:100%}}
+@media (max-width:640px){.wrap{padding:0 16px}.kan{grid-template-columns:1fr}.lane{min-height:0}main.wrap{padding-top:22px;padding-bottom:48px}.panel{padding:18px 16px}.title{font-size:30px}.card{grid-template-columns:1fr}.card img{width:100%}}
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><p class="brand">Jarrett Adams</p>
-<nav class="nav" aria-label="Portal pages"><a href="/today">Today</a><a href="/">Board</a><a href="/outreach">Outreach</a><a href="/creators" aria-current="page">Creator feed</a></nav></div></header>
+<script src="shell.js"></script>
 <main class="wrap">
-  <h1 class="title">Creator feed</h1>
-  <section class="panel" id="status" aria-live="polite"></section>
-  <section class="panel" id="ideas"><h2>Ideas board</h2><p class="lede">Videos Jarrett could make. Save one from the feed below or add your own, then move it along as it gets scripted, filmed and posted.</p><div id="board"></div>
+  <div class="head"><h1 class="title">Creator feed</h1><div id="status" class="state" aria-live="polite"></div></div>
+  <section class="panel" id="ideas"><h2>Ideas board</h2><p class="lede">Videos Jarrett could make. Save one from the feed below or add your own, then move it across as it gets scripted, filmed and posted.</p><div id="board"></div>
     <form id="new-idea"><label for="idea-title">New idea</label><input id="idea-title" name="title" maxlength="140" placeholder="Add an idea of your own, in one line" autocomplete="off"><button type="submit">Add</button></form></section>
-  <section class="panel"><h2>Creators to watch</h2><p class="lede">The people whose videos keep turning up in this feed, by total views on the videos found.</p><div id="who"></div></section>
+  <div class="cols">
   <section class="panel"><h2>What travelled, and why</h2><p class="lede">The strongest recent videos in law, justice and education, each with a read on why it spread and a version Jarrett could make. The breakdowns are written from the title, caption and numbers, not from watching the video.</p><div class="filters" id="filters"></div><div id="feed"></div></section>
+  <section class="panel"><h2>Creators to watch</h2><p class="lede">The people whose videos keep turning up in this feed, by total views on the videos found.</p><div id="who"></div></section>
+  </div>
   <div class="err" id="err" role="alert"></div>
 </main>
 <script>
@@ -100,14 +105,21 @@ function ideasApi(url, body){
 }
 function renderIdeas(){
   if(!I) return;
-  const live = I.ideas.filter(i => i.stage !== 'posted'), done = I.ideas.filter(i => i.stage === 'posted');
-  const card = i => `<div class="idea"><h3>${esc(i.title)}</h3><div class="meta">${esc(STAGE[i.stage])}${i.format ? ' · ' + esc(i.format) : ''} · added by ${esc(i.by)}${i.from && i.from.creator ? ' · after ' + (safe(i.from.url) ? `<a href="${esc(i.from.url)}" target="_blank" rel="noopener noreferrer">${esc(i.from.creator)}</a>` : esc(i.from.creator)) : ''}${i.stage === 'posted' && safe(i.link) ? ` · <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">watch it</a>` : ''}</div>
-    ${i.plan ? `<p>${esc(i.plan)}</p>` : ''}${i.hook ? `<details><summary>The hook that worked for them</summary><p>${esc(i.hook)}</p></details>` : ''}
-    ${i.stage === 'posted' ? '' : `<div class="steps">${['idea','scripted','filmed'].map(s => `<button class="quiet" data-idea="${esc(i.id)}" data-stage="${s}" aria-pressed="${i.stage === s}">${STAGE[s]}</button>`).join('')}
-      ${i.stage === 'filmed' ? `<label for="l-${esc(i.id)}">Link to the posted video</label><input id="l-${esc(i.id)}" type="url" placeholder="Link to the posted video (optional)" autocomplete="off"><button data-idea="${esc(i.id)}" data-stage="posted">Mark posted</button>` : ''}
-      <button class="quiet" data-idea="${esc(i.id)}" data-stage="dropped">Drop</button></div>`}</div>`;
-  $('#board').innerHTML = (live.length ? live.map(card).join('') : '<p class="empty">No ideas on the board yet. Save one from the feed below.</p>')
-    + (done.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;color:var(--forest);font-size:14px">${done.length === 1 ? 'One video posted' : done.length + ' videos posted'}</summary>${done.map(card).join('')}</details>` : '');
+  const ORDER = ['idea','scripted','filmed','posted'];
+  const card = i => {
+    const at = ORDER.indexOf(i.stage), next = ORDER[at + 1], prev = ORDER[at - 1];
+    const src = i.from && i.from.creator ? 'After ' + (safe(i.from.url) ? `<a href="${esc(i.from.url)}" target="_blank" rel="noopener noreferrer">${esc(i.from.creator)}</a>` : esc(i.from.creator)) : 'Added by ' + esc(i.by);
+    if(i.stage === 'posted') return `<div class="idea"><h4>${esc(i.title)}</h4><div class="meta">${src}${safe(i.link) ? ` · <a href="${esc(i.link)}" target="_blank" rel="noopener noreferrer">Watch it</a>` : ''}</div></div>`;
+    return `<div class="idea"><h4>${esc(i.title)}</h4><div class="meta">${i.format ? esc(i.format) + ' · ' : ''}${src}</div>
+      ${i.plan || i.hook ? `<details><summary>The plan</summary>${i.plan ? `<p>${esc(i.plan)}</p>` : ''}${i.hook ? `<p class="meta">What worked for them: ${esc(i.hook)}</p>` : ''}</details>` : ''}
+      ${i.stage === 'filmed' ? `<label for="l-${esc(i.id)}">Link to the posted video</label><input id="l-${esc(i.id)}" type="url" placeholder="Link once posted (optional)" autocomplete="off">` : ''}
+      <div class="steps"><button data-idea="${esc(i.id)}" data-stage="${next}">${next === 'posted' ? 'Mark posted' : 'Move to ' + STAGE[next].toLowerCase()}</button>${prev ? `<button class="quiet" data-idea="${esc(i.id)}" data-stage="${prev}">Back</button>` : ''}<button class="quiet" data-idea="${esc(i.id)}" data-stage="dropped">Drop</button></div></div>`;
+  };
+  const HINT = { idea:'Save a video from the feed, or add your own below.', scripted:'Nothing scripted yet.', filmed:'Nothing filmed yet.', posted:'Nothing posted yet.' };
+  $('#board').innerHTML = '<div class="kan">' + ORDER.map(s => {
+    const list = I.ideas.filter(i => i.stage === s);
+    return `<div class="lane"><h3>${STAGE[s]}<span>${list.length || ''}</span></h3>${list.length ? list.slice(0, s === 'posted' ? 6 : 30).map(card).join('') : `<p class="none">${HINT[s]}</p>`}</div>`;
+  }).join('') + '</div>';
 }
 
 function api(method, url){
@@ -133,7 +145,7 @@ function render(){
     const bad = Object.keys(V.errors || {});
     if(bad.length) line += ' <strong>Last check failed for ' + esc(bad.join(' and ')) + ': ' + esc(V.errors[bad[0]]) + '.</strong>';
   }
-  $('#status').innerHTML = `<div class="state"><p>${pill} &nbsp;${line}</p>${V.on ? `<button id="refresh" ${V.busy ? 'disabled' : ''}>${V.busy ? 'Checking now' : 'Check now'}</button>` : ''}</div>`;
+  $('#status').innerHTML = `<p>${pill} &nbsp;${line}</p>${V.on ? `<button id="refresh" ${V.busy ? 'disabled' : ''}>${V.busy ? 'Checking now' : 'Check now'}</button>` : ''}`;
 
   $('#who').innerHTML = V.creators.length ? '<div class="who">' + V.creators.map(c => `<div>${safe(c.url) ? `<a href="${esc(c.url)}" target="_blank" rel="noopener noreferrer">${esc(c.name)}</a>` : `<strong>${esc(c.name)}</strong>`}<div class="meta">${esc(c.platform)}${c.followers ? ' · ' + big(c.followers) + ' followers' : ''} · ${big(c.views)} views across ${c.videos === 1 ? 'one video' : c.videos + ' videos'}</div></div>`).join('') + '</div>' : '<p class="empty">No creators yet.</p>';
 

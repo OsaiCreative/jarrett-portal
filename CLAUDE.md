@@ -25,7 +25,7 @@ Live: https://jarrett-portal-production.up.railway.app (sign-in required)
   - `GET /api/creators`, `POST /api/creators/refresh` (once per half hour). Data: `$DATA_DIR/creators.json`.
 - `today.js` builds the Today briefing, the page people land on after signing in (`/today`, `today.html`). It is a pure function over the board, the outreach view, the creator feed and the ideas board: what needs a person now (sorted now, to do, worth a look), the numbers, the next dates, the strongest new feed videos, and the latest changes. `GET /api/today`. It stores nothing.
 - `ideas.js` is the ideas board, shown on `/creators`. A feed video or a typed line becomes an idea and moves through idea, scripted, filmed, posted (or dropped). `GET /api/ideas`, `POST /api/ideas/add` `{title, hook, plan, format, from}`, `POST /api/ideas/update` `{id, stage, link}`. Data: `$DATA_DIR/ideas.json`. It never posts anywhere.
-- Every page carries the same four links: Today, Board (`/`), Outreach, Creator feed.
+- `shell.css` and `shell.js` are the frame every page sits in: a forest sidebar on wide screens (Today, Board, Outreach, Creator feed, the signed-in name and sign out) that turns into a top bar under 1000px. `shell.js` is the first thing in each `<body>`; it adds the sidebar and the `shell` class, and reads the name from `GET /api/me`. Opened as a plain file, `index.html` skips the frame and keeps its own dark header. Pages are dashboards: stat tiles on top, then panels in a grid, up to 1280px wide.
 - Sign-in: per-person accounts in `PORTAL_USERS` (scrypt hashes from `node hash-password.js "pw"`), HMAC-signed 30-day cookie, 8 failed attempts per IP per 15 minutes. The server refuses to serve if `PORTAL_USERS` or `SESSION_SECRET` is missing.
 
 ## Deploy

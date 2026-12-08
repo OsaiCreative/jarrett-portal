@@ -26,6 +26,8 @@ const INDEX = fs.readFileSync(path.join(__dirname, 'index.html'));
 const OUTREACH_PAGE = fs.readFileSync(path.join(__dirname, 'outreach.html'));
 const CREATORS_PAGE = fs.readFileSync(path.join(__dirname, 'creators.html'));
 const TODAY_PAGE = fs.readFileSync(path.join(__dirname, 'today.html'));
+const SHELL_CSS = fs.readFileSync(path.join(__dirname, 'shell.css'));
+const SHELL_JS = fs.readFileSync(path.join(__dirname, 'shell.js'));
 const { createOutreach, loadPortal } = require('./outreach');
 const { createCreators } = require('./creators');
 const { createIdeas } = require('./ideas');
@@ -261,6 +263,9 @@ const server = http.createServer(async (req, res) => {
     }
     if (p === '/api/state' && req.method === 'GET') return json(res, 200, publicState(user));
 
+    if (p === '/shell.css') return send(res, 200, SHELL_CSS, { 'Content-Type': 'text/css; charset=utf-8' });
+    if (p === '/shell.js') return send(res, 200, SHELL_JS, { 'Content-Type': 'text/javascript; charset=utf-8' });
+    if (p === '/api/me' && req.method === 'GET') return json(res, 200, { name: user.name });
     if (p === '/today') return send(res, 200, TODAY_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
     if (p === '/api/today' && req.method === 'GET') return json(res, 200, todayView(user));
     if (p === '/api/ideas' && req.method === 'GET') return json(res, 200, ideas.view());

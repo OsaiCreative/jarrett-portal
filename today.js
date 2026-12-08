@@ -88,12 +88,25 @@ function buildToday(o) {
   // ---- fresh from the feed: the three strongest breakdowns found this week, not yet saved
   const saved = new Set((ideas && ideas.saved) || []);
   const fresh = ((feed && feed.feed) || []).filter(v => v.breakdown && !saved.has(v.key) && (v.foundAt || '') >= weekAgo).slice(0, 3)
-    .map(v => ({ key: v.key, title: v.title, url: v.url, creator: v.creator, platform: v.platform, views: v.views, hook: v.breakdown.hook, how: v.breakdown.how, format: v.breakdown.format || '' }));
+    .map(v => ({ key: v.key, title: v.title, url: v.url, creator: v.creator, platform: v.platform, views: v.views, thumb: v.thumb || '', hook: v.breakdown.hook, how: v.breakdown.how, format: v.breakdown.format || '' }));
+
+  // ---- the two pipelines, as counts per stage
+  const waitingIds = new Set(hand.concat(queued).map(m => m.targetId));
+  const funnel = [
+    { label: 'Need a way in', value: targets.filter(t => t.block && t.block.code === 'contact').length },
+    { label: 'In line', value: targets.filter(t => !t.block && !waitingIds.has(t.id)).length },
+    { label: 'Drafted', value: hand.length + queued.length },
+    { label: 'Sent', value: allSent.length },
+    { label: 'Replied', value: replied },
+    { label: 'Booked', value: allSent.filter(m => m.outcome === 'booked').length }
+  ];
+  const ic = (ideas && ideas.counts) || {};
+  const making = [['idea', 'Ideas'], ['scripted', 'Scripted'], ['filmed', 'Filmed'], ['posted', 'Posted']].map(x => ({ label: x[1], value: ic[x[0]] || 0 }));
 
   const recent = (S.log || []).filter(l => !l.imported).slice(0, 8).map(l => ({ by: l.by, at: l.at, kind: l.kind, value: l.value, label: l.label }));
 
   return {
-    date: today, needs, coming, numbers, fresh, recent,
+    date: today, needs, coming, numbers, fresh, recent, funnel, making,
     outreach: out ? { mode: out.mode, paused: out.paused, sentToday: out.sentToday, dailyCap: out.dailyCap } : null,
     feed: feed ? { on: feed.on, ran: feed.ran } : null
   };
