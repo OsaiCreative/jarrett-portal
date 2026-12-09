@@ -1,6 +1,6 @@
-# Jarrett Adams Opportunity Portal
+# Jarrett Adams Command Center
 
-Private team board for Jarrett Adams's visibility work around *Redeeming Justice*: festivals, podcasts and media, book influencers, speaking, and the book/presence pipeline. Used by Ali (Osai Creative), Jarrett, and Carla Broadnax (Jarrett Adams Law).
+Private command center for Jarrett Adams's visibility work around *Redeeming Justice*: festivals, podcasts and media, book influencers, speaking, and the book/presence pipeline. Used by Ali (Osai Creative), Jarrett, and Carla Broadnax (Jarrett Adams Law).
 
 Live: https://jarrett-portal-production.up.railway.app (sign-in required)
 
@@ -23,9 +23,15 @@ Live: https://jarrett-portal-production.up.railway.app (sign-in required)
 - `creators.js` is the creator feed, with its page at `/creators` (`creators.html`). It collects high-performing recent videos from law, justice and education creators and has Claude write a breakdown (hook, why it travelled, Jarrett's version). Read-only: it never posts or contacts anyone. Breakdowns come from title, caption and numbers, not from watching the video, and the page says so.
   - YouTube and Shorts through the official Data API, daily. TikTok and Instagram through Apify scrapers, weekly by default (the once-a-week scraping rule in `../README.md`). The Apify field mapping in `tiktok()` and `instagram()` has not been run against a live account yet.
   - `GET /api/creators`, `POST /api/creators/refresh` (once per half hour). Data: `$DATA_DIR/creators.json`.
-- `today.js` builds the Today briefing, the page people land on after signing in (`/today`, `today.html`). It is a pure function over the board, the outreach view, the creator feed and the ideas board: what needs a person now (sorted now, to do, worth a look), the numbers, the next dates, the strongest new feed videos, and the latest changes. `GET /api/today`. It stores nothing.
-- `ideas.js` is the ideas board, shown on `/creators`. A feed video or a typed line becomes an idea and moves through idea, scripted, filmed, posted (or dropped). `GET /api/ideas`, `POST /api/ideas/add` `{title, hook, plan, format, from}`, `POST /api/ideas/update` `{id, stage, link}`. Data: `$DATA_DIR/ideas.json`. It never posts anywhere.
-- `shell.css` and `shell.js` are the frame every page sits in: a forest sidebar on wide screens (Today, Board, Outreach, Creator feed, the signed-in name and sign out) that turns into a top bar under 1000px. `shell.js` is the first thing in each `<body>`; it adds the sidebar and the `shell` class, and reads the name from `GET /api/me`. Opened as a plain file, `index.html` skips the frame and keeps its own dark header. Pages are dashboards: stat tiles on top, then panels in a grid, up to 1280px wide.
+- `center.html` is the command center, the page people land on (`/`). It is Ali's Content Command Center (the content planner from the `DashBoard Social Media` project) moved in here and tailored to Jarrett: Home, Research, Topics, Develop, Shot List, Approvals, Film Tracker, Calendar, Results and Audit, with the Board, Outreach and Creator feed as views in the same sidebar. One self-contained file, inline CSS and JS. The brand tokens are the second `<style>` block; the Jarrett-specific code is the "JARRETT ADAMS" section near the end of the script.
+  - Accounts: `jarrettlaw` (@jarrettmadams), `book` (Redeeming Justice, book and author voice), `jarrettadamslaw` (main firm account, shown as not linked). Defaults live in `center-data/` (`accounts.json`, `voice/jarrettlaw.md`, `voice/book.md`); a copy uploaded on Backup and files replaces a default. There are no real analytics yet, so numbers show as SAMPLE or "No data yet". Never invent numbers.
+  - It plans and drafts only. It never posts, schedules or sends.
+  - Approvals: anyone signed in can approve (Ali's decision, 2026-12-08). One approval is enough and the record keeps the name.
+  - `center.js` stores the plan for the whole team as rows with revision numbers (`$DATA_DIR/center-rows.json`, one daily copy kept for 14 days) and the uploaded files (`$DATA_DIR/center-files/`). `GET /api/health`, `GET /api/rows`, `POST /api/put` `{ops}`, `GET /api/files`, `GET|PUT /api/file?path=`. Writes need the `X-CCC: 1` header. Two people changing the same item are asked which version to keep.
+  - Home adds an Opportunities section and Today rows from `GET /api/today`; Film Next adds this week's strongest feed videos; the Calendar shows the board's dated events read-only.
+- `today.js` builds that briefing for the command center's Home: what needs a person now, the numbers, the next dates, the strongest new feed videos. `GET /api/today`. It stores nothing. `/today` now redirects to `/`.
+- `ideas.js` is the old ideas board. Inside the command center it is hidden: "Save as a topic" on the creator feed creates a topic in Idea instead (it still records the save so a video is not offered twice).
+- `shell.js` and `shell.css` put the Board (`/board`, `index.html`), Outreach and Creator feed pages inside the command center's frame. Opened on their own, those pages send the visitor to the matching view (`/#board`, `/#outreach`, `/#feed`). Opened as a plain file, `index.html` keeps its own dark header.
 - Sign-in: per-person accounts in `PORTAL_USERS` (scrypt hashes from `node hash-password.js "pw"`), HMAC-signed 30-day cookie, 8 failed attempts per IP per 15 minutes. The server refuses to serve if `PORTAL_USERS` or `SESSION_SECRET` is missing.
 
 ## Deploy

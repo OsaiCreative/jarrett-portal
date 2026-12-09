@@ -66,9 +66,9 @@ only uses contact emails the team has entered on the page. Edit
 
 Some entries only take a contact form or a direct message. On `/outreach` those get a written message under "Ready to send by hand": copy it, open their page, paste, mark it sent. Researched routes appear as suggestions with a source link and need one click to accept. Mark what came of each pitch (replied, booked, declined, no reply) and save notes; the next drafts learn from them.
 
-## Today
+## Command center
 
-`/today` is where everyone lands after signing in. It gathers what needs a person right now from the board, the outreach queue, the creator feed and the ideas board, with the next dates and the latest changes underneath. It has no settings and stores nothing.
+`/` is where everyone lands after signing in. It is the content planner (Home, Research, Topics, Approvals, Film Tracker, Calendar, Results, Audit) with the opportunities Board, Outreach and the Creator feed in the same sidebar. Home gathers what needs a person right now from all of them. The plan is shared by everyone who signs in; anyone signed in can approve a script. It plans and drafts only and never posts.
 
 ## Ideas board
 

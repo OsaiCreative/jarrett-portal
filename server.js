@@ -25,13 +25,14 @@ if (!CONFIGURED) console.error('[portal] PORTAL_USERS / SESSION_SECRET missing â
 const INDEX = fs.readFileSync(path.join(__dirname, 'index.html'));
 const OUTREACH_PAGE = fs.readFileSync(path.join(__dirname, 'outreach.html'));
 const CREATORS_PAGE = fs.readFileSync(path.join(__dirname, 'creators.html'));
-const TODAY_PAGE = fs.readFileSync(path.join(__dirname, 'today.html'));
+const CENTER_PAGE = fs.readFileSync(path.join(__dirname, 'center.html'));
 const SHELL_CSS = fs.readFileSync(path.join(__dirname, 'shell.css'));
 const SHELL_JS = fs.readFileSync(path.join(__dirname, 'shell.js'));
 const { createOutreach, loadPortal } = require('./outreach');
 const { createCreators } = require('./creators');
 const { createIdeas } = require('./ideas');
 const { buildToday } = require('./today');
+const { createCenter } = require('./center');
 
 // ------------------------------------------------------------------ state
 fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -115,6 +116,7 @@ if (creators.cfg.on) {
 
 // ------------------------------------------------------------------ ideas board and the Today briefing
 const ideas = createIdeas({ dataDir: DATA_DIR });
+const center = createCenter({ dataDir: DATA_DIR, defaultsDir: path.join(__dirname, 'center-data') });
 function todayView(user) {
   return Object.assign(buildToday({ portal: PORTAL, state, outreach: outreach.view(), creators: creators.view(), ideas: ideas.view(), tz: outreach.cfg.tz }), { me: { name: user.name } });
 }
@@ -168,7 +170,7 @@ function noteFail(ip) {
 // ------------------------------------------------------------------ http helpers
 const BASE_HEADERS = {
   'X-Robots-Tag': 'noindex, nofollow',
-  'X-Frame-Options': 'DENY',
+  'X-Frame-Options': 'SAMEORIGIN',
   'X-Content-Type-Options': 'nosniff',
   'Referrer-Policy': 'same-origin',
   'Cache-Control': 'no-store'
@@ -233,7 +235,7 @@ const server = http.createServer(async (req, res) => {
     if (!CONFIGURED) return send(res, 503, 'Portal is not configured yet.', { 'Content-Type': 'text/plain' });
 
     if (p === '/login' && req.method === 'GET') {
-      if (readSession(req)) return send(res, 302, '', { Location: '/today' });
+      if (readSession(req)) return send(res, 302, '', { Location: '/' });
       return send(res, 200, loginPage(''), { 'Content-Type': 'text/html; charset=utf-8' });
     }
     if (p === '/login' && req.method === 'POST') {
@@ -245,7 +247,7 @@ const server = http.createServer(async (req, res) => {
       if (u && verifyPassword(form.get('password') || '', u.hash)) {
         fails.delete(ip);
         console.log('[portal] sign-in', username);
-        return send(res, 302, '', { Location: '/today', 'Set-Cookie': cookie(req, makeSession(username), SESSION_DAYS * 86400) });
+        return send(res, 302, '', { Location: '/', 'Set-Cookie': cookie(req, makeSession(username), SESSION_DAYS * 86400) });
       }
       noteFail(ip);
       return send(res, 401, loginPage('That name and password don\'t match.'), { 'Content-Type': 'text/html; charset=utf-8' });
@@ -258,7 +260,34 @@ const server = http.createServer(async (req, res) => {
       return send(res, 302, '', { Location: '/login' });
     }
 
-    if (p === '/' || p === '/index.html') {
+    // the command center: the content planner, with the board, outreach and the creator feed as views inside it
+    if (p === '/') return send(res, 200, CENTER_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
+    if (p === '/today') return send(res, 302, '', { Location: '/' });
+    if (p === '/api/health') return json(res, 200, { hosted: true, configured: true, persistent: !!process.env.DATA_DIR, signedIn: true, user: { id: user.username, name: user.name } });
+    if (p === '/api/logout' && req.method === 'POST') return send(res, 200, '{"ok":true}', { 'Content-Type': 'application/json; charset=utf-8', 'Set-Cookie': cookie(req, '', 0) });
+    if (p === '/api/rows' && req.method === 'GET') return json(res, 200, { rows: center.rows() });
+    if (p === '/api/files' && req.method === 'GET') return json(res, 200, { files: center.files() });
+    if (p === '/api/put' || p === '/api/file') {
+      // planner writes carry this header, so another site cannot forge one with a plain form
+      if (req.method !== 'GET' && req.headers['x-ccc'] !== '1') return json(res, 403, { error: 'missing header' });
+      if (p === '/api/put' && req.method === 'POST') {
+        const results = center.put((JSON.parse(await readBody(req, 25 * 1024 * 1024) || '{}')).ops, user.name);
+        return results ? json(res, 200, { results }) : json(res, 400, { error: 'bad request' });
+      }
+      const f = url.searchParams.get('path') || '';
+      if (req.method === 'GET') {
+        const body = center.readFile(f);
+        if (body === null) return json(res, 400, { error: 'not one of the planner files' });
+        return body === undefined ? json(res, 404, { error: 'not uploaded' }) : send(res, 200, body, { 'Content-Type': 'text/plain; charset=utf-8' });
+      }
+      if (req.method === 'PUT') {
+        const err = center.writeFile(f, Buffer.from(await readBody(req, 5 * 1024 * 1024), 'utf8'));
+        if (!err) console.log('[center] file', f, 'uploaded by', user.username);
+        return json(res, err ? 400 : 200, err ? { error: err } : { ok: true });
+      }
+      return json(res, 404, { error: 'not found' });
+    }
+    if (p === '/board' || p === '/index.html') {
       return send(res, 200, INDEX, { 'Content-Type': 'text/html; charset=utf-8' });
     }
     if (p === '/api/state' && req.method === 'GET') return json(res, 200, publicState(user));
@@ -266,7 +295,6 @@ const server = http.createServer(async (req, res) => {
     if (p === '/shell.css') return send(res, 200, SHELL_CSS, { 'Content-Type': 'text/css; charset=utf-8' });
     if (p === '/shell.js') return send(res, 200, SHELL_JS, { 'Content-Type': 'text/javascript; charset=utf-8' });
     if (p === '/api/me' && req.method === 'GET') return json(res, 200, { name: user.name });
-    if (p === '/today') return send(res, 200, TODAY_PAGE, { 'Content-Type': 'text/html; charset=utf-8' });
     if (p === '/api/today' && req.method === 'GET') return json(res, 200, todayView(user));
     if (p === '/api/ideas' && req.method === 'GET') return json(res, 200, ideas.view());
     if (p.startsWith('/api/ideas/') && req.method === 'POST') {

@@ -49,11 +49,11 @@ function buildToday(o) {
   const live = it => { const e = it.expire || it.end || it.start || it.due; return !e || e >= today; };
   (P.checklist || []).filter(c => c.due && live(c) && !S.t[c.id] && daysBetween(today, c.due) <= 7).sort((a, b) => a.due.localeCompare(b.due)).forEach(c => {
     const d = daysBetween(today, c.due);
-    add(d <= 1 ? 'urgent' : 'do', strip(c.title), d === 0 ? 'Due today.' : d === 1 ? 'Due tomorrow.' : 'Due in ' + d + ' days.', '/#week', 'Open the board');
+    add(d <= 1 ? 'urgent' : 'do', strip(c.title), d === 0 ? 'Due today.' : d === 1 ? 'Due tomorrow.' : 'Due in ' + d + ' days.', '/board#week', 'Open the board');
   });
   (P.actNow || []).filter(a => live(a) && !DONE.includes(S.s[a.id] || 'todo') && a.start && daysBetween(today, a.start) <= 14).sort((a, b) => a.start.localeCompare(b.start)).forEach(a => {
     const d = daysBetween(today, a.start);
-    add(d <= 3 ? 'urgent' : 'do', strip(a.title), (d <= 0 ? 'Happening now.' : d === 1 ? 'Starts tomorrow.' : 'Starts in ' + d + ' days.') + (a.next ? ' ' + strip(a.next) : ''), '/#week', 'Open the board');
+    add(d <= 3 ? 'urgent' : 'do', strip(a.title), (d <= 0 ? 'Happening now.' : d === 1 ? 'Starts tomorrow.' : 'Starts in ' + d + ' days.') + (a.next ? ' ' + strip(a.next) : ''), '/board#week', 'Open the board');
   });
 
   // ---- creator feed and ideas
@@ -105,8 +105,12 @@ function buildToday(o) {
 
   const recent = (S.log || []).filter(l => !l.imported).slice(0, 8).map(l => ({ by: l.by, at: l.at, kind: l.kind, value: l.value, label: l.label }));
 
+  // ---- every dated event still ahead, for the planner's calendar
+  const dates = (P.events || []).concat(P.actNow || []).filter(e => e.id && e.start && (e.end || e.start) >= today)
+    .map(e => ({ id: e.id, title: strip(e.title), start: e.start, end: e.end || e.start, place: e.place || '' }));
+
   return {
-    date: today, needs, coming, numbers, fresh, recent, funnel, making,
+    date: today, needs, coming, dates, numbers, fresh, recent, funnel, making,
     outreach: out ? { mode: out.mode, paused: out.paused, sentToday: out.sentToday, dailyCap: out.dailyCap } : null,
     feed: feed ? { on: feed.on, ran: feed.ran } : null
   };

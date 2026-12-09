@@ -1,0 +1,9 @@
+{
+  "_sample": false,
+  "_note": "Jarrett's accounts. Names and handles are real; there are no numbers in this file. status: active | not_linked | optional.",
+  "accounts": [
+    { "id": "jarrettlaw", "handle": "@jarrettmadams", "name": "Jarrett Adams Law", "niche": "Legal education", "status": "active" },
+    { "id": "book", "handle": "Redeeming Justice", "name": "Book and author", "niche": "Memoir, speaking, justice", "status": "active" },
+    { "id": "jarrettadamslaw", "handle": "@jarrettadamslaw", "name": "Jarrett Adams Law, main", "niche": "Legal", "status": "not_linked", "placeholderLabel": "Main account, not linked. No data yet" }
+  ]
+}

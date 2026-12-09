@@ -74,6 +74,8 @@ label{position:absolute;left:-9999px}
 .card .save{margin-top:12px}
 .err{color:var(--brick);font-size:14px;min-height:20px;margin-top:8px}
 @media (max-width:640px){.wrap{padding:0 16px}.kan{grid-template-columns:1fr}.lane{min-height:0}main.wrap{padding-top:22px;padding-bottom:48px}.panel{padding:18px 16px}.title{font-size:30px}.card{grid-template-columns:1fr}.card img{width:100%}}
+/* inside the command center, Topics replaces the ideas board */
+html.embed #ideas{display:none}
 </style>
 </head>
 <body>
@@ -161,7 +163,7 @@ function render(){
       <div class="meta">${esc(v.creator)} · ${esc(v.platform)}${b && b.format ? ' · ' + esc(b.format) : ''}</div>
       <div class="meta">${esc(nums)}</div>
       ${b ? `<dl><dt>The hook</dt><dd>${esc(b.hook)}</dd><dt>Why it travelled</dt><dd>${esc(b.why)}</dd><dt>Jarrett's version</dt><dd>${esc(b.how)}</dd></dl>` : '<p class="meta" style="margin:10px 0 0">Breakdown on the way.</p>'}
-      ${b && I ? (I.saved.includes(v.key) ? '<p class="meta save">On the ideas board.</p>' : `<button class="quiet save" data-save="${esc(v.key)}">Save as an idea</button>`) : ''}
+      ${b && I ? (I.saved.includes(v.key) ? '<p class="meta save">Saved to Topics.</p>' : `<button class="quiet save" data-save="${esc(v.key)}">Save as a topic</button>`) : ''}
     </div></article>`;
   }).join('') : `<p class="empty">${V.on ? 'Nothing collected yet. The first check runs shortly after the server starts.' : 'Nothing to show while the feed is off.'}</p>`;
 }
@@ -171,6 +173,8 @@ document.addEventListener('click', e => {
   if(b.id === 'refresh'){ b.disabled = true; b.textContent = 'Checking now'; api('POST', '/api/creators/refresh'); setTimeout(() => api('GET', '/api/creators'), 45000); }
   else if(b.dataset.only){ only = b.dataset.only; render(); }
   else if(b.dataset.save){ const v = V.feed.find(x => x.key === b.dataset.save); if(!v) return; b.disabled = true;
+    /* also hand it to the planner, where it becomes a topic in Idea */
+    if (window.parent !== window) window.parent.postMessage({ type: 'ja-topic', key: v.key, title: v.title, hook: v.breakdown.hook, plan: v.breakdown.how, url: v.url, creator: v.creator }, location.origin);
     ideasApi('/api/ideas/add', { title: v.title, hook: v.breakdown.hook, plan: v.breakdown.how, format: v.breakdown.format, from: { key: v.key, url: v.url, title: v.title, creator: v.creator, platform: v.platform } }); }
   else if(b.dataset.idea){ const box = $('#l-' + b.dataset.idea); const body = { id: b.dataset.idea, stage: b.dataset.stage };
     if(b.dataset.stage === 'posted' && box) body.link = box.value;
